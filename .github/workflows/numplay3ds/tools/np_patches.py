@@ -402,6 +402,7 @@ COOKIE_PEN = r'''
  * it, a store item to choose it and the same item again to buy it, the Buy / Sell / 1 / 10 / 100 words above the
  * store, and drag up or down in the store to move the choice. In menus, prompts and the ascension the port turns
  * swipes into arrows and a tap into OK. */
+#include <stdlib.h> /* abs */
 extern bool np_touch(int *x, int *y) __attribute__((weak));
 extern void np_gestures(bool on) __attribute__((weak));
 

@@ -31,7 +31,7 @@ def std(save, **kw):
 # id: save folder on the SD card, bytes of the spare-RAM pool the game gets, key layout (port_3ds.c), extra defines,
 #     screen: "top" (the 320x240 picture centred on the top screen), "bottom" (the touch screen: games with a stylus)
 #     or "scaled" (Celeste's letterboxed picture, scaled up); see port_3ds.c
-TITLES = {'hollowknight': 'Hollow Knight', 'celeste': 'Celeste', 'championisland': 'Champion Island Games', 'finalearth2': 'The Final Earth 2', 'numpowder': 'NumPowder', 'undertale': 'Undertale', 'subway': 'Subway Surfers', 'fnaf': "Five Nights at Freddy's", 'doom': 'Doom', 'isaac': 'The Binding of Isaac', 'hillclimb': 'Hill Climb Racing', 'pvz': 'Plants vs. Zombies', 'sonic': 'Sonic the Hedgehog', 'cookieclicker': 'Cookie Clicker', 'leveldevil': 'Level Devil', 'jetpackjoyride': 'Jetpack Joyride', 'stickmanhook': 'Stickman Hook', 'donkeykong': 'Donkey Kong', 'dune': 'Dune', 'monkeymart': 'Monkey Mart', 'tombofthemask': 'Tomb of the Mask', 'uno': 'Uno', 'fnf': "Friday Night Funkin'"}
+TITLES = {'turborush': 'Turbo Rush', 'polytrack': 'Poly Track', 'hollowknight': 'Hollow Knight', 'celeste': 'Celeste', 'championisland': 'Champion Island Games', 'finalearth2': 'The Final Earth 2', 'numpowder': 'NumPowder', 'undertale': 'Undertale', 'subway': 'Subway Surfers', 'fnaf': "Five Nights at Freddy's", 'doom': 'Doom', 'isaac': 'The Binding of Isaac', 'hillclimb': 'Hill Climb Racing', 'pvz': 'Plants vs. Zombies', 'sonic': 'Sonic the Hedgehog', 'cookieclicker': 'Cookie Clicker', 'leveldevil': 'Level Devil', 'jetpackjoyride': 'Jetpack Joyride', 'stickmanhook': 'Stickman Hook', 'donkeykong': 'Donkey Kong', 'dune': 'Dune', 'monkeymart': 'Monkey Mart', 'tombofthemask': 'Tomb of the Mask', 'uno': 'Uno', 'fnf': "Friday Night Funkin'"}
 
 GAMES = {
     "hollowknight":   dict(save="HollowKnight", heap=262144, keymap="ACTION", screen="top"),
@@ -58,6 +58,11 @@ GAMES = {
     "tombofthemask":  std("TombOfTheMask", keymap="ARCADE", screen="top"),
     "uno":            std("Uno", keymap="ARCADE", screen="top", extra_src=LAUNCHER_GFX, inc=["launcher/src"]),
     "fnf":            std("FNF", keymap="FNF", screen="top", extra_src=LAUNCHER_GFX, inc=["launcher/src"], gen="fnf"),
+    # ---- NumPlay 1.17 (Angry Birds is left out: it already exists on the 3DS)
+    "turborush":      std("TurboRush", keymap="RACE_TURBO", screen="top", extra_src=LAUNCHER_GFX, inc=["launcher/src"],
+                          gen="turborush"),
+    "polytrack":      std("PolyTrack", keymap="RACE_POLY", screen="top", extra_src=LAUNCHER_GFX, inc=["launcher/src"],
+                          defs=XL + ["-ffp-contract=off"]),  # its ghosts replay bit for bit: no fused multiply-adds
 }
 
 
@@ -114,12 +119,21 @@ def main():
         extra_inc.append(gen)
         extra_c.append(os.path.join(gen, "data.c"))
 
+    if cfg.get("gen") == "turborush":  # python3 -I tools/art.py art <dir>: packs the indexed PNGs into art.c
+        os.makedirs(gen, exist_ok=True)
+        sh([sys.executable, "-I", "tools/art.py", "art", gen], cwd=gdir)
+        extra_inc.append(gen)
+        extra_c.append(os.path.join(gen, "art.c"))
+
     flags = shlex.split(sh(["npx", "--yes", "--", "nwlink@1.0.0", "eadk-cflags-simulator"]))
     eadk = [f[2:] for f in flags if f.startswith("-I")][0]
     incs = ["-I" + eadk, "-I" + PORT, "-I" + src] + ["-I" + os.path.join(np_dir, i) for i in cfg.get("inc", [])] + \
            ["-I" + i for i in extra_inc]
     force = ["-include", "np_native.h"]
-    common = arch + shlex.split(a.opt) + ["-w"] + incs + ["-fno-math-errno", "-fsingle-precision-constant",
+    # NP_STRICT=1 reports what GCC 14 (the compiler of current devkitARM) turns from warnings into errors; the normal
+    # build silences warnings and asks a newer GCC to keep those few as warnings (only options old GCCs know)
+    quiet = ["-Werror=implicit-function-declaration", "-Werror=incompatible-pointer-types", "-Werror=int-conversion", "-Werror=implicit-int", "-Werror=return-type"] if os.environ.get("NP_STRICT") else ["-w", "-Wno-error=implicit-function-declaration", "-Wno-error=incompatible-pointer-types", "-Wno-error=int-conversion", "-Wno-error=implicit-int"]
+    common = arch + shlex.split(a.opt) + quiet + incs + ["-fno-math-errno", "-fsingle-precision-constant",
               "-DNP_HEAP_BYTES=%d" % cfg["heap"]] + cfg.get("defs", []) + shlex.split(os.environ.get("NP_CPPFLAGS", ""))
     cflags = [cc] + common + force + ["-std=gnu11"]
     cxxflags = [cxx] + common + force + ["-std=gnu++11", "-fno-exceptions", "-fno-rtti", "-fno-threadsafe-statics",
@@ -177,7 +191,7 @@ def main():
     elif os.path.exists(s_file):
         s_defs = ['-DDATA_BIN="%s"' % os.path.join(src, "data.bin")]
     if os.path.exists(s_file):
-        data_o = os.path.join(out, "g_data.o")
+        data_o = os.path.join(out, "g_data_asm.o")  # (not g_data.o: a game may have a data.c as well)
         sh([cc] + arch + ["-c"] + s_defs + [s_file, "-o", data_o])
         objs.append(data_o)
 

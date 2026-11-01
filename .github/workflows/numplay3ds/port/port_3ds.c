@@ -158,6 +158,27 @@ static const bind_t binds[] = {{KEY_A, K_OK}, {KEY_B, K_BACK}, {KEY_X, K_9}, {KE
   "START save and quit\n"
 static const bind_t binds[] = {{KEY_X, K_LPAR}, {KEY_Y, K_7}, {KEY_B, K_8}, {KEY_A, K_RPAR}, {KEY_L, K_OK},
                                {KEY_R, K_SHIFT}, {KEY_SELECT, K_BACK}};
+#elif defined(NP_KEYMAP_RACE_TURBO) /* Turbo Rush */
+#define HELP_TEXT \
+  "D-pad / Circle Pad  steer\n" \
+  "A accelerate   B brake\n" \
+  "Y or X nitro (OK / EXE)\n" \
+  "L gear down   R gear up (manual gearbox)\n" \
+  "SELECT Back (pause)   START save and quit\n" \
+  "In menus: D-pad Up/Down, Y = OK\n"
+static const bind_t binds[] = {{KEY_A, K_UP}, {KEY_B, K_DOWN}, {KEY_Y, K_OK}, {KEY_X, K_EXE}, {KEY_L, K_MINUS},
+                               {KEY_R, K_PLUS}, {KEY_SELECT, K_BACK}};
+#elif defined(NP_KEYMAP_RACE_POLY) /* Poly Track */
+#define HELP_TEXT \
+  "D-pad / Circle Pad  steer\n" \
+  "A accelerate   B brake, then reverse\n" \
+  "Y back to the last checkpoint (OK)\n" \
+  "X start the run over (backspace)\n" \
+  "L camera: behind the car / cockpit\n" \
+  "SELECT Back (pause)   START save, quit\n" \
+  "In menus: D-pad Up/Down, Y = OK\n"
+static const bind_t binds[] = {{KEY_A, K_UP}, {KEY_B, K_DOWN}, {KEY_Y, K_OK}, {KEY_X, K_BACKSPACE},
+                               {KEY_L, K_TOOLBOX}, {KEY_R, K_EXE}, {KEY_SELECT, K_BACK}};
 #elif defined(NP_KEYMAP_COOKIE) /* Cookie Clicker: with the stylus */
 #define HELP_TEXT \
   "Stylus: tap the cookie, the store, the\n" \

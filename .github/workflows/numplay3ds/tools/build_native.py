@@ -91,7 +91,7 @@ def main():
     if not eadk:
         flags = shlex.split(sh("npx --yes -- nwlink@1.0.0 eadk-cflags-simulator"))
         eadk = [f[2:] for f in flags if f.startswith("-I")][0]
-    base = [cc] + arch + shlex.split(a.opt) + ["-w", "-I" + eadk, "-I" + PORT, "-include", "np_native.h", "-DNP_LAUNCHER=1"] + shlex.split(os.environ.get("NP_CPPFLAGS", ""))
+    base = [cc] + arch + shlex.split(a.opt) + (["-Werror=implicit-function-declaration", "-Werror=incompatible-pointer-types", "-Werror=int-conversion", "-Werror=implicit-int", "-Werror=return-type"] if os.environ.get("NP_STRICT") else ["-w", "-Wno-error=implicit-function-declaration", "-Wno-error=incompatible-pointer-types", "-Wno-error=int-conversion", "-Wno-error=implicit-int"]) + ["-I" + eadk, "-I" + PORT, "-include", "np_native.h", "-DNP_LAUNCHER=1"] + shlex.split(os.environ.get("NP_CPPFLAGS", ""))
 
     jobs = []  # (cmd, obj)
 

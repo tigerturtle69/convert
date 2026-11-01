@@ -32,7 +32,7 @@ LIBCTRU := $(DEVKITPRO)/libctru
 # tools/build_big.py, and its folder in 3ds/ (tools/make_assets.py, tools/make_rsf.py).
 BIG := hollowknight celeste championisland finalearth2 numpowder \
   undertale subway fnaf doom isaac hillclimb pvz sonic cookieclicker leveldevil jetpackjoyride stickmanhook \
-  donkeykong dune monkeymart tombofthemask uno fnf
+  donkeykong dune monkeymart tombofthemask uno fnf turborush polytrack
 TITLE_hollowknight   := Hollow Knight
 DESC_hollowknight    := Hollow Knight for NumWorks, on 3DS
 TITLE_celeste        := Celeste
@@ -79,6 +79,10 @@ TITLE_uno             := Uno
 DESC_uno              := Uno for NumWorks, on 3DS
 TITLE_fnf             := Friday Night Funkin'
 DESC_fnf              := Friday Night Funkin' for NumWorks, on 3DS
+TITLE_turborush       := Turbo Rush
+DESC_turborush        := Turbo Rush for NumWorks, on 3DS
+TITLE_polytrack       := Poly Track
+DESC_polytrack        := Poly Track for NumWorks, on 3DS
 
 .PHONY: all 3dsx cia big host clean assets qr dist hk
 all: 3dsx cia big

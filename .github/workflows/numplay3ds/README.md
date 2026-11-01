@@ -6,16 +6,16 @@ emulate a calculator or run `.nwa` files: it compiles NumPlay's own source for t
 
 ## Status
 
-Built for NumPlay 1.16.0.
+Built for NumPlay 1.17.0 (the GitHub workflow is pinned to that release: `NUMPLAY_REF` in `.github/workflows/build.yml`).
 
 | Piece | State |
 |---|---|
-| NumPlay launcher with 27 small games, as one native program | works; installed and run on a New 3DS (the games added in 1.16 not yet) |
-| 23 big apps (each its own `.cia` / `.3dsx`, listed below) | build natively; run headless on PC through scripted play (screenshots of each); compile for the 3DS CPU. The 18 newest (and Celeste, Champion Island, Final Earth 2, NumPowder) have not been run on a 3DS yet |
+| NumPlay launcher with 28 small games, as one native program | works; installed and run on a New 3DS (the games added in 1.16 not yet) |
+| 25 big apps (each its own `.cia` / `.3dsx`, listed below) | build natively; run headless on PC through scripted play (screenshots of each); compile for the 3DS CPU. The 18 newest (and Celeste, Champion Island, Final Earth 2, NumPowder) have not been run on a 3DS yet |
 | Stylus: Block Blast, Balatro, Plants vs. Zombies, Cookie Clicker, Final Earth 2, NumPowder | tested on PC with simulated touches (see the stylus sections) |
-| `.3dsx` / `.cia` packaging (`Makefile`, `3ds/*/app.rsf`) | all 24 CIAs build with the real makerom / bannertool and have distinct title IDs |
+| `.3dsx` / `.cia` packaging (`Makefile`, `3ds/*/app.rsf`) | all 26 CIAs build with the real makerom / bannertool and have distinct title IDs |
 
-Not in this version: **NumCraft** (NumBlocks) and **Tetris** (Rust). RetroGo (the emulator) is left out too.
+Not in this version: **NumCraft** (NumBlocks), **Tetris** (Rust), **RetroGo** (the emulator) and **Angry Birds** (it already exists on the 3DS).
 
 ## Which screen
 
@@ -30,7 +30,7 @@ screen and back when it ends.
 ```
 # devkitPro with 3ds-dev installed (devkitARM + libctru), plus makerom and bannertool on PATH,
 # python3 + Pillow + numpy, git and node/npx (the official eadk.h; Friday Night Funkin' fetches its assets).
-make NUMPLAY=../NumPlay-main all                 # NumPlay + all 23 big apps, .3dsx and .cia each
+make NUMPLAY=../NumPlay-main all                 # NumPlay + all 25 big apps, .3dsx and .cia each
 make NUMPLAY=../NumPlay-main 3dsx                # just NumPlay's .3dsx (quickest to iterate on)
 make NUMPLAY=../NumPlay-main celeste             # one big app (the names are BIG in the Makefile)
 make dist BASE_URL=https://github.com/<user>/<repo>/releases/download/latest   # everything in dist/, plus QR codes
@@ -61,6 +61,8 @@ layout of the running game.
 | The Binding of Isaac | top | use item | pause | bomb | pill / card | D-pad walk, **Circle Pad tears**, L bomb, R item, SELECT map |
 | Hill Climb Racing, Sonic, Level Devil, Jetpack Joyride, Stickman Hook, Donkey Kong, Dune, Monkey Mart, Tomb of the Mask, Uno | top | OK | back | EXE | shift | SELECT backspace |
 | Friday Night Funkin' | top | note right | note down | note up | note left | D-pad also plays notes, L OK (choose), R shift, SELECT back |
+| Turbo Rush | top | accelerate (up) | brake (down) | nitro (EXE) | nitro (OK) | L gear down, R gear up, D-pad steers, SELECT back (pause); in menus Y = OK |
+| Poly Track | top | accelerate (up) | brake, reverse (down) | restart (backspace) | back to the last checkpoint (OK) | L camera, R EXE, D-pad steers, SELECT back (pause); in menus Y = OK |
 | The Final Earth 2, NumPowder | **bottom** (stylus) | OK | back | toolbox | var (menu) | L shift, R alpha, SELECT backspace, ZL minus, ZR plus |
 | Plants vs. Zombies | **bottom** (stylus) | OK | back | EXE | backspace (shovel) | SELECT toolbox (almanac), hold L / R + A B X Y = packets 1-4 / 5-8 |
 | Cookie Clicker | **bottom** (stylus) | OK (click) | back (menu) | EXE (buy) | var (wrinkler) | L divide, R multiply, ZL shift, ZR alpha, SELECT toolbox |
@@ -84,6 +86,13 @@ it, the Buy / Sell / 1 / 10 / 100 words above the store, and drag up or down in 
 too), and the Play Hand, Discard, Rank and Suit buttons. Everywhere else in these three the port turns swipes into
 arrows and a tap into OK (`np_gestures` in `port/eadk_port.c`; a game switches it on only where the pen is not a pointer).
 The patches are in `tools/np_patches.py`; each skips itself with a warning if NumPlay changes the code it hooks into.
+
+## If the GitHub build fails
+
+The workflow keeps going when one app fails, so the others are still published, and the run ends red. The whole build
+output is saved as `build.log` on the release page, and the last step of the run prints the first errors it found:
+open the run, then the step **Report a failed build**. Send that text (or `build.log`) when asking for a fix. The
+workflow builds the NumPlay release named by `NUMPLAY_REF`, so a new NumPlay version cannot break it until you change it.
 
 ## Get the CIAs and QR codes without setting up devkitPro
 

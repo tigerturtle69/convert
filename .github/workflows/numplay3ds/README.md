@@ -6,14 +6,14 @@ emulate a calculator or run `.nwa` files: it compiles NumPlay's own source for t
 
 ## Status
 
-Built for NumPlay 1.17.0 (the GitHub workflow is pinned to that release: `NUMPLAY_REF` in `.github/workflows/build.yml`).
+Built for NumPlay 1.20.0 (the GitHub workflow is pinned to that release: `NUMPLAY_REF` in `.github/workflows/build.yml`).
 
 | Piece | State |
 |---|---|
-| NumPlay launcher with 28 small games, as one native program | works; installed and run on a New 3DS (the games added in 1.16 not yet) |
-| 25 big apps (each its own `.cia` / `.3dsx`, listed below) | build natively; run headless on PC through scripted play (screenshots of each); compile for the 3DS CPU. The 18 newest (and Celeste, Champion Island, Final Earth 2, NumPowder) have not been run on a 3DS yet |
+| NumPlay launcher with 29 small games, as one native program | works; installed and run on a New 3DS (the games added in 1.16 not yet) |
+| 33 big apps (each its own `.cia` / `.3dsx`, listed below) | build natively; run headless on PC through scripted play (screenshots of each); compile for the 3DS CPU. The 18 newest (and Celeste, Champion Island, Final Earth 2, NumPowder) have not been run on a 3DS yet |
 | Stylus: Block Blast, Balatro, Plants vs. Zombies, Cookie Clicker, Final Earth 2, NumPowder | tested on PC with simulated touches (see the stylus sections) |
-| `.3dsx` / `.cia` packaging (`Makefile`, `3ds/*/app.rsf`) | all 26 CIAs build with the real makerom / bannertool and have distinct title IDs |
+| `.3dsx` / `.cia` packaging (`Makefile`, `3ds/*/app.rsf`) | all 34 CIAs build with the real makerom / bannertool and have distinct title IDs |
 
 Not in this version: **NumCraft** (NumBlocks), **Tetris** (Rust), **RetroGo** (the emulator) and **Angry Birds** (it already exists on the 3DS).
 
@@ -30,7 +30,7 @@ screen and back when it ends.
 ```
 # devkitPro with 3ds-dev installed (devkitARM + libctru), plus makerom and bannertool on PATH,
 # python3 + Pillow + numpy, git and node/npx (the official eadk.h; Friday Night Funkin' fetches its assets).
-make NUMPLAY=../NumPlay-main all                 # NumPlay + all 25 big apps, .3dsx and .cia each
+make NUMPLAY=../NumPlay-main all                 # NumPlay + all 33 big apps, .3dsx and .cia each
 make NUMPLAY=../NumPlay-main 3dsx                # just NumPlay's .3dsx (quickest to iterate on)
 make NUMPLAY=../NumPlay-main celeste             # one big app (the names are BIG in the Makefile)
 make dist BASE_URL=https://github.com/<user>/<repo>/releases/download/latest   # everything in dist/, plus QR codes
@@ -59,10 +59,12 @@ layout of the running game.
 | Five Nights at Freddy's | top | OK (monitor) | pause | left light | right light | L left door, R right door, SELECT mute call |
 | Doom | top | fire | use | next weapon | previous weapon | L / R strafe, ZL run, ZR automap, SELECT menu |
 | The Binding of Isaac | top | use item | pause | bomb | pill / card | D-pad walk, **Circle Pad tears**, L bomb, R item, SELECT map |
-| Hill Climb Racing, Sonic, Level Devil, Jetpack Joyride, Stickman Hook, Donkey Kong, Dune, Monkey Mart, Tomb of the Mask, Uno | top | OK | back | EXE | shift | SELECT backspace |
+| Hill Climb Racing, Sonic, Level Devil, Jetpack Joyride, Stickman Hook, Donkey Kong, Dune, Monkey Mart, Tomb of the Mask, Uno, Mahjong, Paperclips, Bad Time, Rider, Snow Rider, Famidash | top | OK | back | EXE | shift | SELECT backspace |
 | Friday Night Funkin' | top | note right | note down | note up | note left | D-pad also plays notes, L OK (choose), R shift, SELECT back |
 | Turbo Rush | top | accelerate (up) | brake (down) | nitro (EXE) | nitro (OK) | L gear down, R gear up, D-pad steers, SELECT back (pause); in menus Y = OK |
 | Poly Track | top | accelerate (up) | brake, reverse (down) | restart (backspace) | back to the last checkpoint (OK) | L camera, R EXE, D-pad steers, SELECT back (pause); in menus Y = OK |
+| Temple Run | top | wings (OK) | back (pause) | head start (1) | mega head start (3) | D-pad / Circle Pad turn, jump, slide; L lean left (4), R lean right (6); SELECT backspace |
+| Five Nights at Freddy's 2 | top | OK (monitor) | pause | flashlight (5, hold) | Freddy mask (2) | L left vent light (7), R right vent light (9), Left/Right on the monitor: cameras, SELECT camera 10 |
 | The Final Earth 2, NumPowder | **bottom** (stylus) | OK | back | toolbox | var (menu) | L shift, R alpha, SELECT backspace, ZL minus, ZR plus |
 | Plants vs. Zombies | **bottom** (stylus) | OK | back | EXE | backspace (shovel) | SELECT toolbox (almanac), hold L / R + A B X Y = packets 1-4 / 5-8 |
 | Cookie Clicker | **bottom** (stylus) | OK (click) | back (menu) | EXE (buy) | var (wrinkler) | L divide, R multiply, ZL shift, ZR alpha, SELECT toolbox |

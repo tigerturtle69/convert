@@ -13,17 +13,44 @@ jobs:
     container: devkitpro/devkitarm
     env:
       TAG: latest
+      # The NumPlay release this port was tested against. Change it only after checking the port with a newer one.
+      NUMPLAY_REF: v1.20.0
     steps:
       - name: Tools
         run: |
           apt-get update
-          apt-get install -y git curl zip build-essential python3 python3-pil python3-qrcode nodejs npm
-          dkp-pacman -Syu --noconfirm 3ds-dev
+          apt-get install -y git curl zip build-essential python3 python3-pil python3-numpy python3-qrcode nodejs npm
+          echo "--- what the image already has ---"
+          ls /opt/devkitpro/libctru/lib/ 2>&1 | head
+          which 3dsxtool smdhtool 2>&1
+          if [ ! -f /opt/devkitpro/libctru/lib/libctru.a ] || ! which 3dsxtool smdhtool >/dev/null; then
+            for i in 1 2 3 4; do
+              dkp-pacman -Sy --noconfirm 3ds-dev && break
+              echo "devkitPro server refused, retrying in 30s"
+              sleep 30
+            done
+          fi
+          test -f /opt/devkitpro/libctru/lib/libctru.a
+          which 3dsxtool smdhtool
 
       - uses: actions/checkout@v5
 
       - name: NumPlay source (GPL-3.0)
-        run: git clone --depth 1 https://github.com/Mason363/NumPlay NumPlay-main
+        run: git clone --depth 1 --branch "$NUMPLAY_REF" https://github.com/Mason363/NumPlay NumPlay-main
+
+      - name: Find the project folder
+        run: |
+          pwd
+          ls -la
+          F=$(find . -path ./NumPlay-main -prune -o -name build_native.py -print | head -1)
+          if [ -z "$F" ]; then
+            echo "tools/build_native.py not found - did the upload include the tools folder?"
+            exit 1
+          fi
+          ROOT=$(cd "$(dirname "$F")/.." && pwd)
+          echo "project folder: $ROOT"
+          ls "$ROOT"
+          echo "ROOT=$ROOT" >> "$GITHUB_ENV"
 
       - name: makerom
         run: |
@@ -38,19 +65,37 @@ jobs:
           make -C bannertool -j4
           cp bannertool/output/linux-x86_64/bannertool /usr/local/bin/
 
-      - name: Build (3dsx + cia, NumPlay and Hollow Knight)
-        run: make NUMPLAY=NumPlay-main all hk
-
-      - name: QR codes for the install links
+      # Builds NumPlay and all 33 big apps. -k keeps going if one fails, so the others still get published,
+      # and everything it says is kept in build.log (which is on the release page afterwards).
+      - name: Build (NumPlay and the 33 big apps)
+        shell: bash
         run: |
-          B="https://github.com/${{ github.repository }}/releases/download/${TAG}"
-          mkdir -p dist
-          cp build/3ds/numplay.cia build/3ds/numplay.3dsx build/hk3ds/hollowknight.cia build/hk3ds/hollowknight.3dsx dist/
-          python3 tools/make_qr.py "$B/numplay.cia" dist/numplay-qr.png
-          python3 tools/make_qr.py "$B/hollowknight.cia" dist/hollowknight-qr.png
+          cd "$ROOT"
+          set -o pipefail
+          make -k -j2 NUMPLAY="$GITHUB_WORKSPACE/NumPlay-main" all 2>&1 | tee "$GITHUB_WORKSPACE/build.log" || echo "BUILD_FAILED=1" >> "$GITHUB_ENV"
+
+      - name: Gather the files and make a QR code for each
+        if: always()
+        run: |
+          cd "$ROOT"
+          make dist DIST="$GITHUB_WORKSPACE/dist" BASE_URL="https://github.com/${{ github.repository }}/releases/download/${TAG}"
+          cp "$GITHUB_WORKSPACE/build.log" "$GITHUB_WORKSPACE/dist/" || true
+          ls -la "$GITHUB_WORKSPACE/dist"
 
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ env.TAG }}
           name: Latest build
           files: dist/*
+
+      - name: Report a failed build
+        if: always()
+        shell: bash
+        run: |
+          if [ -n "$BUILD_FAILED" ]; then
+            echo "=== the first errors in the build log ==="
+            grep -nE "error:|Error [0-9]|\*\*\*|FAILED|No such file|undefined reference|Killed" "$GITHUB_WORKSPACE/build.log" | head -60
+            echo
+            echo "Some apps did not build (the others were published; build.log is on the release page too)."
+            exit 1
+          fi

@@ -14,7 +14,7 @@ jobs:
     env:
       TAG: latest
       # The NumPlay release this port was tested against. Change it only after checking the port with a newer one.
-      NUMPLAY_REF: v1.17.0
+      NUMPLAY_REF: v1.20.0
     steps:
       - name: Tools
         run: |
@@ -65,9 +65,9 @@ jobs:
           make -C bannertool -j4
           cp bannertool/output/linux-x86_64/bannertool /usr/local/bin/
 
-      # Builds NumPlay and all 25 big apps. -k keeps going if one fails, so the others still get published,
+      # Builds NumPlay and all 33 big apps. -k keeps going if one fails, so the others still get published,
       # and everything it says is kept in build.log (which is on the release page afterwards).
-      - name: Build (NumPlay and the 25 big apps)
+      - name: Build (NumPlay and the 33 big apps)
         shell: bash
         run: |
           cd "$ROOT"

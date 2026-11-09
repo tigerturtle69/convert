@@ -32,7 +32,8 @@ LIBCTRU := $(DEVKITPRO)/libctru
 # tools/build_big.py, and its folder in 3ds/ (tools/make_assets.py, tools/make_rsf.py).
 BIG := hollowknight celeste championisland finalearth2 numpowder \
   undertale subway fnaf doom isaac hillclimb pvz sonic cookieclicker leveldevil jetpackjoyride stickmanhook \
-  donkeykong dune monkeymart tombofthemask uno fnf turborush polytrack
+  donkeykong dune monkeymart tombofthemask uno fnf turborush polytrack \
+  mahjong paperclips badtime rider snowrider templerun fnaf2 famidash
 TITLE_hollowknight   := Hollow Knight
 DESC_hollowknight    := Hollow Knight for NumWorks, on 3DS
 TITLE_celeste        := Celeste
@@ -83,6 +84,22 @@ TITLE_turborush       := Turbo Rush
 DESC_turborush        := Turbo Rush for NumWorks, on 3DS
 TITLE_polytrack       := Poly Track
 DESC_polytrack        := Poly Track for NumWorks, on 3DS
+TITLE_mahjong         := Mahjong
+DESC_mahjong          := Mahjong for NumWorks, on 3DS
+TITLE_paperclips      := Paperclips
+DESC_paperclips       := Paperclips for NumWorks, on 3DS
+TITLE_badtime         := Bad Time
+DESC_badtime          := Bad Time for NumWorks, on 3DS
+TITLE_rider           := Rider
+DESC_rider            := Rider for NumWorks, on 3DS
+TITLE_snowrider       := Snow Rider
+DESC_snowrider        := Snow Rider for NumWorks, on 3DS
+TITLE_templerun       := Temple Run
+DESC_templerun        := Temple Run for NumWorks, on 3DS
+TITLE_fnaf2           := Five Nights at Freddy's 2
+DESC_fnaf2            := Five Nights at Freddy's 2 for NumWorks, on 3DS
+TITLE_famidash        := Famidash
+DESC_famidash         := Famidash for NumWorks, on 3DS
 
 .PHONY: all 3dsx cia big host clean assets qr dist hk
 all: 3dsx cia big

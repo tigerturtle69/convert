@@ -45,6 +45,7 @@ for g in "flappybird pacman snake connectfour solitaire g2048 minesweeper breako
 for g in "suika doodlejump flappydunk towerblock coreball twoplayer invaders sudoku uttt".split():
     GAMES[g] = dict(src=["main.c"], std="c11", flags=["-DNP_MODULE=1"])
 GAMES["dinorun"] = dict(src=["main.c"], std="c11", flags=[])
+GAMES["meowdoku"] = dict(src=["main.c"], std="c11", flags=["-DNP_MODULE=1"])  # NumPlay 1.20
 # sokoban packs its levels into levels.inc with a script of its own (35 of its 155, as in NumPlay)
 GAMES["sokoban"] = dict(src=["main.c"], std="c11", flags=["-DNP_MODULE=1"], gen="sokoban")
 # (numblocks is left out: it needs too many keys for a 3DS; tetris is Rust: it needs Rust's 3DS target, so it is left out for now)

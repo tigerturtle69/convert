@@ -179,6 +179,26 @@ static const bind_t binds[] = {{KEY_A, K_UP}, {KEY_B, K_DOWN}, {KEY_Y, K_OK}, {K
   "In menus: D-pad Up/Down, Y = OK\n"
 static const bind_t binds[] = {{KEY_A, K_UP}, {KEY_B, K_DOWN}, {KEY_Y, K_OK}, {KEY_X, K_BACKSPACE},
                                {KEY_L, K_TOOLBOX}, {KEY_R, K_EXE}, {KEY_SELECT, K_BACK}};
+#elif defined(NP_KEYMAP_TEMPLE) /* Temple Run */
+#define HELP_TEXT \
+  "D-pad / Circle Pad  turn, jump, slide\n" \
+  "A wings (OK)   B Back (pause)\n" \
+  "L lean left (4)   R lean right (6)\n" \
+  "X head start (1)   Y mega head start (3)\n" \
+  "SELECT backspace (pause)\n" \
+  "START save and quit\n"
+static const bind_t binds[] = {{KEY_A, K_OK}, {KEY_B, K_BACK}, {KEY_L, K_4}, {KEY_R, K_6}, {KEY_X, K_1}, {KEY_Y, K_3},
+                               {KEY_SELECT, K_BACKSPACE}};
+#elif defined(NP_KEYMAP_FNAF2) /* Five Nights at Freddy's 2 */
+#define HELP_TEXT \
+  "D-pad Left/Right  look left, right\n" \
+  "A monitor up/down (OK)   B pause\n" \
+  "X flashlight (5, hold)   Y Freddy mask (2)\n" \
+  "L left vent light (7)  R right vent (9)\n" \
+  "Left/Right on the monitor: cameras\n" \
+  "SELECT camera 10 (0)   START save, quit\n"
+static const bind_t binds[] = {{KEY_A, K_OK}, {KEY_B, K_BACK}, {KEY_X, K_5}, {KEY_Y, K_2}, {KEY_L, K_7}, {KEY_R, K_9},
+                               {KEY_SELECT, K_0}};
 #elif defined(NP_KEYMAP_COOKIE) /* Cookie Clicker: with the stylus */
 #define HELP_TEXT \
   "Stylus: tap the cookie, the store, the\n" \

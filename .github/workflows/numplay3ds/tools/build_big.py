@@ -31,7 +31,7 @@ def std(save, **kw):
 # id: save folder on the SD card, bytes of the spare-RAM pool the game gets, key layout (port_3ds.c), extra defines,
 #     screen: "top" (the 320x240 picture centred on the top screen), "bottom" (the touch screen: games with a stylus)
 #     or "scaled" (Celeste's letterboxed picture, scaled up); see port_3ds.c
-TITLES = {'turborush': 'Turbo Rush', 'polytrack': 'Poly Track', 'hollowknight': 'Hollow Knight', 'celeste': 'Celeste', 'championisland': 'Champion Island Games', 'finalearth2': 'The Final Earth 2', 'numpowder': 'NumPowder', 'undertale': 'Undertale', 'subway': 'Subway Surfers', 'fnaf': "Five Nights at Freddy's", 'doom': 'Doom', 'isaac': 'The Binding of Isaac', 'hillclimb': 'Hill Climb Racing', 'pvz': 'Plants vs. Zombies', 'sonic': 'Sonic the Hedgehog', 'cookieclicker': 'Cookie Clicker', 'leveldevil': 'Level Devil', 'jetpackjoyride': 'Jetpack Joyride', 'stickmanhook': 'Stickman Hook', 'donkeykong': 'Donkey Kong', 'dune': 'Dune', 'monkeymart': 'Monkey Mart', 'tombofthemask': 'Tomb of the Mask', 'uno': 'Uno', 'fnf': "Friday Night Funkin'"}
+TITLES = {'mahjong': 'Mahjong', 'paperclips': 'Paperclips', 'badtime': 'Bad Time', 'rider': 'Rider', 'snowrider': 'Snow Rider', 'templerun': 'Temple Run', 'fnaf2': "Five Nights at Freddy's 2", 'famidash': 'Famidash', 'turborush': 'Turbo Rush', 'polytrack': 'Poly Track', 'hollowknight': 'Hollow Knight', 'celeste': 'Celeste', 'championisland': 'Champion Island Games', 'finalearth2': 'The Final Earth 2', 'numpowder': 'NumPowder', 'undertale': 'Undertale', 'subway': 'Subway Surfers', 'fnaf': "Five Nights at Freddy's", 'doom': 'Doom', 'isaac': 'The Binding of Isaac', 'hillclimb': 'Hill Climb Racing', 'pvz': 'Plants vs. Zombies', 'sonic': 'Sonic the Hedgehog', 'cookieclicker': 'Cookie Clicker', 'leveldevil': 'Level Devil', 'jetpackjoyride': 'Jetpack Joyride', 'stickmanhook': 'Stickman Hook', 'donkeykong': 'Donkey Kong', 'dune': 'Dune', 'monkeymart': 'Monkey Mart', 'tombofthemask': 'Tomb of the Mask', 'uno': 'Uno', 'fnf': "Friday Night Funkin'"}
 
 GAMES = {
     "hollowknight":   dict(save="HollowKnight", heap=262144, keymap="ACTION", screen="top"),
@@ -63,6 +63,18 @@ GAMES = {
                           gen="turborush"),
     "polytrack":      std("PolyTrack", keymap="RACE_POLY", screen="top", extra_src=LAUNCHER_GFX, inc=["launcher/src"],
                           defs=XL + ["-ffp-contract=off"]),  # its ghosts replay bit for bit: no fused multiply-adds
+    # ---- NumPlay 1.20
+    "mahjong":        std("Mahjong", keymap="ARCADE", screen="top", extra_src=LAUNCHER_GFX, inc=["launcher/src"]),
+    "paperclips":     std("Paperclips", keymap="ARCADE", screen="top",  # (it has a font_data.c of its own)
+                          extra_src=["launcher/src/gfx.c", "launcher/src/xfont.c"], inc=["launcher/src"],
+                          defs=XL + ["-ffp-contract=off"]),
+    "badtime":        std("BadTime", keymap="ARCADE", screen="top", extra_src=LAUNCHER_GFX, inc=["launcher/src"],
+                          defs=XL + ["-ffp-contract=off"]),
+    "rider":          std("Rider", keymap="ARCADE", screen="top", extra_src=LAUNCHER_GFX, inc=["launcher/src"]),
+    "snowrider":      std("SnowRider", keymap="ARCADE", screen="top", extra_src=LAUNCHER_GFX, inc=["launcher/src"]),
+    "templerun":      std("TempleRun", keymap="TEMPLE", screen="top"),
+    "fnaf2":          std("FNaF2", keymap="FNAF2", screen="top"),
+    "famidash":       std("Famidash", keymap="ARCADE", screen="top", extra_src=LAUNCHER_GFX, inc=["launcher/src"]),
 }
 
 

@@ -1,0 +1,128 @@
+name: build-cia
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container: devkitpro/devkitarm
+    env:
+      TAG: latest
+      # The NumPlay release this port was tested against. Change it only after checking the port with a newer one.
+      NUMPLAY_REF: v1.24.16
+    steps:
+      - name: Tools
+        run: |
+          apt-get update
+          apt-get install -y git curl jq zip build-essential python3 python3-pil python3-numpy python3-qrcode nodejs npm
+          echo "--- what the image already has ---"
+          ls /opt/devkitpro/libctru/lib/ 2>&1 | head
+          which 3dsxtool smdhtool 2>&1
+          if [ ! -f /opt/devkitpro/libctru/lib/libctru.a ] || ! which 3dsxtool smdhtool >/dev/null; then
+            for i in 1 2 3 4; do
+              dkp-pacman -Sy --noconfirm 3ds-dev && break
+              echo "devkitPro server refused, retrying in 30s"
+              sleep 30
+            done
+          fi
+          test -f /opt/devkitpro/libctru/lib/libctru.a
+          which 3dsxtool smdhtool
+
+      - uses: actions/checkout@v5
+
+      - name: NumPlay source (GPL-3.0)
+        run: git clone --depth 1 --branch "$NUMPLAY_REF" https://github.com/Mason363/NumPlay NumPlay-main
+
+      - name: Find the project folder
+        run: |
+          pwd
+          ls -la
+          F=$(find . -path ./NumPlay-main -prune -o -name build_native.py -print | head -1)
+          if [ -z "$F" ]; then
+            echo "tools/build_native.py not found - did the upload include the tools folder?"
+            exit 1
+          fi
+          ROOT=$(cd "$(dirname "$F")/.." && pwd)
+          echo "project folder: $ROOT"
+          ls "$ROOT"
+          echo "ROOT=$ROOT" >> "$GITHUB_ENV"
+
+      - name: makerom
+        run: |
+          git clone --depth 1 https://github.com/3DSGuy/Project_CTR
+          make -C Project_CTR/makerom deps -j4
+          make -C Project_CTR/makerom -j4
+          cp Project_CTR/makerom/bin/makerom /usr/local/bin/
+
+      - name: bannertool
+        run: |
+          git clone --depth 1 --recursive https://github.com/diasurgical/bannertool
+          make -C bannertool -j4
+          cp bannertool/output/linux-x86_64/bannertool /usr/local/bin/
+
+      # Builds NumPlay (one app with every game in it) and each big app on its own. -k keeps going if one fails, so the others still get published,
+      # and everything it says is kept in build.log (which is on the release page afterwards).
+      - name: Build (every app, NumPlay all-in-one and each big app alone)
+        shell: bash
+        run: |
+          cd "$ROOT"
+          set -o pipefail
+          make -k -j2 NUMPLAY="$GITHUB_WORKSPACE/NumPlay-main" all 2>&1 | tee "$GITHUB_WORKSPACE/build.log" || echo "BUILD_FAILED=1" >> "$GITHUB_ENV"
+
+      - name: Gather the files and make a QR code for each
+        if: always()
+        run: |
+          cd "$ROOT"
+          make dist DIST="$GITHUB_WORKSPACE/dist" BASE_URL="https://github.com/${{ github.repository }}/releases/download/${TAG}"
+          cp "$GITHUB_WORKSPACE/build.log" "$GITHUB_WORKSPACE/dist/" || true
+          ls -la "$GITHUB_WORKSPACE/dist"
+
+      # GitHub refuses a flood of uploads ("secondary rate limit"), and this makes about a hundred files: so they go up
+      # one at a time, with a pause, and a file that is refused waits and tries again. The .3dsx files (for the
+      # Homebrew Launcher; the .cia files are what the QR codes install) are put into one zip first.
+      - name: Publish the release
+        if: always()
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd "$GITHUB_WORKSPACE/dist"
+          if ls *.3dsx >/dev/null 2>&1; then zip -q 3dsx-files.zip *.3dsx && rm -f *.3dsx; fi
+          api="https://api.github.com/repos/$GITHUB_REPOSITORY"
+          auth=(-H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json")
+          old=$(curl -s "${auth[@]}" "$api/releases/tags/$TAG" | jq -r '.id // empty')
+          if [ -n "$old" ]; then curl -s -X DELETE "${auth[@]}" "$api/releases/$old" -o /dev/null; fi
+          curl -s -X DELETE "${auth[@]}" "$api/git/refs/tags/$TAG" -o /dev/null
+          rid=$(curl -s -X POST "${auth[@]}" "$api/releases" \
+                -d "{\"tag_name\":\"$TAG\",\"target_commitish\":\"$GITHUB_SHA\",\"name\":\"Latest build\"}" | jq -r '.id')
+          if [ -z "$rid" ] || [ "$rid" = "null" ]; then echo "could not create the release"; exit 1; fi
+          echo "release $rid: uploading $(ls | wc -l) files"
+          for f in *; do
+            code=0
+            for try in 1 2 3 4 5 6; do
+              code=$(curl -s -o /tmp/up.json -w '%{http_code}' -X POST "${auth[@]}" -H "Content-Type: application/octet-stream" \
+                     --data-binary @"$f" "https://uploads.github.com/repos/$GITHUB_REPOSITORY/releases/$rid/assets?name=$f")
+              if [ "$code" = 201 ]; then break; fi
+              echo "$f: HTTP $code, waiting before trying again"; sleep $((30 * try))
+            done
+            if [ "$code" != 201 ]; then echo "!!! $f was NOT uploaded"; fi
+            sleep 2
+          done
+          echo "done: https://github.com/$GITHUB_REPOSITORY/releases/tag/$TAG"
+
+      - name: Report a failed build
+        if: always()
+        shell: bash
+        run: |
+          if [ -n "$BUILD_FAILED" ]; then
+            echo "=== the first errors in the build log ==="
+            grep -nE "error:|Error [0-9]|\*\*\*|FAILED|No such file|undefined reference|Killed" "$GITHUB_WORKSPACE/build.log" | head -60
+            echo
+            echo "Some apps did not build (the others were published; build.log is on the release page too)."
+            exit 1
+          fi

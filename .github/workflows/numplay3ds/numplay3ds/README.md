@@ -18,19 +18,21 @@ Built for NumPlay 1.24.16 (the GitHub workflow is pinned to that release: `NUMPL
 Left out: **NumCraft** (NumBlocks), **Tetris** (Rust), **RetroGo**, **NumPico** (already done by others) and **Angry Birds**
 (already on the 3DS). Turbo Rush was removed from NumPlay itself after 1.20.
 
-## Two ways to install
+## Ways to install
 
 * **`numplay.cia`: everything in one app.** One icon on the HOME menu; the NumPlay launcher lists all 74 games and apps,
-  and starts any of them. About 58 MB in memory, so it needs a **New 3DS**. All the games share one save file,
-  `sdmc:/3ds/NumPlay/save.bin`. Starting an app from here gives it fresh memory, as if it had just been opened.
+  and starts any of them. About 58 MB in memory, far bigger than any 3DS game, so it needs a **New 3DS** and is the
+  least proven of the three. All the games share one save file, `sdmc:/3ds/NumPlay/save.bin`. Starting an app from
+  here gives it fresh memory, as if it had just been opened.
+* **`numplay-lite.cia`: the launcher with its 27 small games** (Snake, Chess, Sudoku, Block Blast, Balatro, ...), a few
+  MB, the size NumPlay was before the big apps joined it. It uses the same save file as the all-in-one.
 * **The apps on their own.** One `.cia` per big app (47), each with its own icon, banner, title ID and save folder
-  (`sdmc:/3ds/<Name>/save.bin`): a clean HOME menu with only what you want, and they run on an Old 3DS too. They are
-  separate from the all-in-one: saves are not shared between the two ways.
+  (`sdmc:/3ds/<Name>/save.bin`): a clean HOME menu with only what you want, and they run on an Old 3DS too. Saves are not
+  shared between these and the all-in-one.
 
+Install the ones you want, side by side if you like. Hollow Knight is a single app either way, with both of its parts in it.
 On the release page there is one `.cia` per app, with a QR code to install it, and `3dsx-files.zip` with the `.3dsx` versions
 (for the Homebrew Launcher). The workflow uploads them one at a time, pausing between files: GitHub refuses a flood.
-
-The two can be installed side by side. Hollow Knight is a single app either way, with both of its parts in it.
 
 ## Hollow Knight, both parts
 

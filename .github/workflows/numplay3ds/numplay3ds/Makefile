@@ -20,6 +20,7 @@ NUMPLAY ?= ../NumPlay-main
 B       := build
 OUT     := $(B)/3ds
 NAME    := numplay
+LITE    := numplay-lite
 TITLE   := NumPlay
 DESC    := NumWorks games on 3DS
 AUTHOR  := NumPlay (port)
@@ -131,43 +132,45 @@ DESC_doodlejump       := Doodle Jump for NumWorks, on 3DS
 TITLE_flappydunk      := Flappy Dunk
 DESC_flappydunk       := Flappy Dunk for NumWorks, on 3DS
 
-.PHONY: all 3dsx cia big host clean assets qr dist hk
-all: 3dsx cia big
+.PHONY: all 3dsx cia big lite host clean assets qr dist hk
+all: 3dsx cia big lite
 3dsx: $(OUT)/$(NAME).3dsx
 cia: $(OUT)/$(NAME).cia
+lite: $(B)/lite/$(LITE).3dsx $(B)/lite/$(LITE).cia
 big: $(BIG)
 hk: hollowknight
 
-# ---- NumPlay: the launcher, its small games AND every big app, as one program (see tools/build_native.py).
-# The big apps are built on their own first (below): each is also an app of its own, and the objects of that build are
-# the ones that go in here, as modules (tools/np_modules.py).
-$(OUT)/numplay_objs.txt: $(wildcard port/*.c port/*.h tools/build_native.py tools/np_patches.py tools/np_modules.py) \
-  $(foreach g,$(BIG),$(B)/$(g)/numplay_objs.txt)
+# ---- the NumPlay launcher, twice (see tools/build_native.py):
+#   numplay       the launcher, its small games AND every big app, as one program. The big apps are built on their own
+#                 first (below): each is also an app of its own, and the objects of that build are the ones that go in
+#                 here, as modules (tools/np_modules.py). Very big (about 58 MB): a New 3DS.
+#   numplay-lite  the launcher and its small games only: a few MB, like NumPlay was before the big apps joined it.
+# $(1) name, $(2) output folder, $(3) folder of its icon, banner, audio and RSF, $(4) title, $(5) description,
+# $(6) arguments for build_native.py, $(7) what must be built first
+define LAUNCHER
+$(2)/numplay_objs.txt: $$(wildcard port/*.c port/*.h tools/build_native.py tools/np_patches.py tools/np_modules.py) $(7)
 	NP_CPPFLAGS="-I$(LIBCTRU)/include" CROSS=arm-none-eabi- \
-	  python3 tools/build_native.py --numplay $(NUMPLAY) --target 3ds --out $(OUT) --opt "-O2 -g" \
-	  --big "$(BIG)" --bigdir $(B)
-
-$(OUT)/$(NAME).elf: $(OUT)/numplay_objs.txt
-	$(shell if [ -s $(OUT)/link_cxx ]; then echo arm-none-eabi-g++; else echo arm-none-eabi-gcc; fi) $(ARCH) -specs=3dsx.specs -Wl,--gc-sections -g \
-	  -o $@ @$(OUT)/numplay_objs.txt -L$(LIBCTRU)/lib -lctru -lm
-
-$(OUT)/$(NAME).smdh: 3ds/icon.png
-	mkdir -p $(OUT)
-	smdhtool --create "$(TITLE)" "$(DESC)" "$(AUTHOR)" 3ds/icon.png $@
-
-$(OUT)/$(NAME).3dsx: $(OUT)/$(NAME).elf $(OUT)/$(NAME).smdh
-	3dsxtool $< $@ --smdh=$(OUT)/$(NAME).smdh
-
-$(OUT)/banner.bnr: 3ds/banner.png 3ds/audio.wav
-	mkdir -p $(OUT)
-	bannertool makebanner -i 3ds/banner.png -a 3ds/audio.wav -o $@
-$(OUT)/icon.icn: 3ds/icon.png
-	mkdir -p $(OUT)
-	bannertool makesmdh -i 3ds/icon.png -s "$(TITLE)" -l "$(DESC)" -p "$(AUTHOR)" -o $@
-
-$(OUT)/$(NAME).cia: $(OUT)/$(NAME).elf $(OUT)/banner.bnr $(OUT)/icon.icn 3ds/app.rsf
-	makerom -f cia -o $@ -elf $(OUT)/$(NAME).elf -rsf 3ds/app.rsf \
-	  -icon $(OUT)/icon.icn -banner $(OUT)/banner.bnr -exefslogo -target t
+	  python3 tools/build_native.py --numplay $(NUMPLAY) --target 3ds --out $(2) --opt "-O2 -g" $(6)
+$(2)/$(1).elf: $(2)/numplay_objs.txt
+	$$(shell if [ -s $(2)/link_cxx ]; then echo arm-none-eabi-g++; else echo arm-none-eabi-gcc; fi) $(ARCH) -specs=3dsx.specs -Wl,--gc-sections -g \
+	  -o $$@ @$(2)/numplay_objs.txt -L$(LIBCTRU)/lib -lctru -lm
+$(2)/$(1).smdh: $(3)/icon.png
+	mkdir -p $(2)
+	smdhtool --create "$(4)" "$(5)" "$(AUTHOR)" $(3)/icon.png $$@
+$(2)/$(1).3dsx: $(2)/$(1).elf $(2)/$(1).smdh
+	3dsxtool $$< $$@ --smdh=$(2)/$(1).smdh
+$(2)/banner.bnr: $(3)/banner.png $(3)/audio.wav
+	mkdir -p $(2)
+	bannertool makebanner -i $(3)/banner.png -a $(3)/audio.wav -o $$@
+$(2)/icon.icn: $(3)/icon.png
+	mkdir -p $(2)
+	bannertool makesmdh -i $(3)/icon.png -s "$(4)" -l "$(5)" -p "$(AUTHOR)" -o $$@
+$(2)/$(1).cia: $(2)/$(1).elf $(2)/banner.bnr $(2)/icon.icn $(3)/app.rsf
+	makerom -f cia -o $$@ -elf $(2)/$(1).elf -rsf $(3)/app.rsf \
+	  -icon $(2)/icon.icn -banner $(2)/banner.bnr -exefslogo -target t
+endef
+$(eval $(call LAUNCHER,$(NAME),$(OUT),3ds,$(TITLE),$(DESC),--big "$(BIG)" --bigdir $(B),$(foreach g,$(BIG),$(B)/$(g)/numplay_objs.txt)))
+$(eval $(call LAUNCHER,$(LITE),$(B)/lite,3ds/lite,NumPlay Lite,NumPlay's small games on 3DS,,))
 
 # ---- the big games: the same rules for each one in $(BIG) (tools/build_big.py)
 define BIGGAME
@@ -200,8 +203,8 @@ $(foreach g,$(BIG),$(eval $(call BIGGAME,$(g))))
 #   make dist BASE_URL=https://github.com/<user>/<repo>/releases/download/latest [DIST=dir]
 dist:
 	mkdir -p "$(DIST)"
-	for g in $(NAME) $(BIG); do \
-	  d=$(B)/$$g; if [ "$$g" = "$(NAME)" ]; then d=$(OUT); fi; \
+	for g in $(NAME) $(LITE) $(BIG); do \
+	  d=$(B)/$$g; if [ "$$g" = "$(NAME)" ]; then d=$(OUT); fi; if [ "$$g" = "$(LITE)" ]; then d=$(B)/lite; fi; \
 	  for e in cia 3dsx; do if [ -f "$$d/$$g.$$e" ]; then cp "$$d/$$g.$$e" "$(DIST)/"; fi; done; \
 	  if [ -f "$$d/$$g.cia" ] && [ -n "$(BASE_URL)" ]; then \
 	    python3 tools/make_qr.py "$(BASE_URL)/$$g.cia" "$(DIST)/$$g-qr.png"; fi; \
